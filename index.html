@@ -152,16 +152,22 @@
     .close-btn { width:38px;height:38px;border-radius:12px;background:#202c49;font-size:18px; }
     .scorebar { display:flex; align-items:center; justify-content:center; gap:23px; margin:0 auto 13px; width:max-content; max-width:100%; background:#1a2540; border:1px solid var(--line); padding:9px 20px; border-radius:15px; }
     .score-side { display:flex; align-items:center; gap:8px; font-size:12px; font-weight:800; }
-    .score-side span { font-size:19px; }
+    .score-side > span { font-size:19px; }
+    .team-copy { display:grid; gap:3px; }
+    .team-roster { color:var(--muted); font-size:8px; font-weight:600; white-space:nowrap; }
     .score { font:700 26px "Space Grotesk"; }
     .score-sep { color:#8190ac; font-weight:800; }
     .turn-indicator { color:var(--lime); text-align:center; font-size:11px; font-weight:800; height:18px; margin-bottom:9px; }
     .arena-frame { padding:10px; background:#1a2540; border:1px solid #ffffff18; border-radius:20px; box-shadow:var(--shadow); }
     #arena { display:block; width:100%; height:auto; border-radius:12px; touch-action:none; background:#337653; }
-    .match-hint { display:flex; justify-content:space-between; align-items:center; gap:12px; margin:12px 1px 0; color:var(--muted); font-size:11px; }
+    .match-hint { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin:12px 1px 0; color:var(--muted); font-size:11px; }
     .match-hint b { color:var(--ink); }
     .power-track { width:90px; height:5px; display:inline-block; background:#303d5c; border-radius:4px; vertical-align:middle; overflow:hidden; }
     .power-track i { width:0%; height:100%; background:var(--lime); display:block; }
+    .skill-button { border:1px solid #c6f36b55; border-radius:9px; padding:8px 10px; background:#293958; color:var(--lime); font-size:9px; font-weight:900; white-space:nowrap; }
+    .skill-button.armed { background:var(--lime); color:#17213a; }
+    .skill-button:disabled { opacity:.55; cursor:default; }
+    .skill-button.armed:disabled { opacity:1; }
     .result-toast { display:none; position:fixed; z-index:15; inset:0; background:#0b1120c9; place-items:center; padding:20px; }
     .result-toast.show { display:grid; }
     .result-box { width:min(360px,100%); text-align:center; padding:30px; border:1px solid #ffffff20; border-radius:22px; background:#202c49; box-shadow:var(--shadow); animation:pop .25s ease-out; }
@@ -220,7 +226,12 @@
       .bottom-nav button.active { color:var(--lime); }
       .match-screen { padding:12px; }
       .arena-frame { padding:6px; }
-      .scorebar { gap:12px; padding:8px 13px; }
+      .scorebar { gap:5px; padding:6px; }
+      .score-side { gap:5px; font-size:10px; }
+      .score-side > span { font-size:16px; }
+      .score { font-size:22px; }
+      .team-roster { max-width:72px; white-space:normal; text-align:center; line-height:1.2; font-size:7px; }
+      .team-copy { text-align:center; }
       .match-hint { font-size:9px; }
     }
     @media(max-width:380px) { .currency { padding:7px; } .hero-content { max-width:78%; } .hero-ball { right:1%; font-size:54px; } .mode-card p { display:none; } .mode-card { min-height:110px; } }
@@ -288,7 +299,7 @@
               <div class="custom-card"><h3>Team colors</h3><div class="swatches">
                 <button class="swatch selected" aria-label="Blue and red" data-color="#ff647f" style="background:linear-gradient(135deg,#ff647f 50%,#70a8ff 50%)"></button><button class="swatch" aria-label="Lime and purple" data-color="#c6f36b" style="background:linear-gradient(135deg,#c6f36b 50%,#a783ff 50%)"></button><button class="swatch" aria-label="Gold and teal" data-color="#ffd26b" style="background:linear-gradient(135deg,#ffd26b 50%,#47d9c0 50%)"></button><button class="swatch" aria-label="Pink and orange" data-color="#ff84ad" style="background:linear-gradient(135deg,#ff84ad 50%,#ffab63 50%)"></button></div>
               </div>
-              <div class="custom-card"><h3>Your disc</h3><div class="items-row"><button class="item-chip selected" data-disc="🦊">🦊</button><button class="item-chip" data-disc="🐼">🐼</button><button class="item-chip" data-disc="🐸">🐸</button><button class="item-chip" data-disc="🐯">🐯</button></div></div>
+              <div class="custom-card"><h3>Team badge</h3><div class="items-row"><button class="item-chip selected" data-disc="🦊" aria-label="Fox team badge">🦊</button><button class="item-chip" data-disc="🐼" aria-label="Panda team badge">🐼</button><button class="item-chip" data-disc="🐸" aria-label="Frog team badge">🐸</button><button class="item-chip" data-disc="🐯" aria-label="Tiger team badge">🐯</button></div></div>
               <div class="custom-card"><h3>Goal celebration</h3><div class="items-row"><button class="item-chip selected" data-celebration="✨">✨</button><button class="item-chip" data-celebration="🔥">🔥</button><button class="item-chip" data-celebration="💥">💥</button><button class="item-chip" data-celebration="🌈">🌈</button></div></div>
             </div>
             <div class="section-heading"><h2>Stadium collection</h2></div><div class="mini-card"><div class="mini-art">🏟️</div><h3>Sunset Park</h3><p>Your home ground · Stadium level 1</p><button class="btn-small" data-action="toast" data-message="More stadiums coming soon!">BROWSE STADIUMS</button></div>
@@ -327,10 +338,10 @@
   </div></div></div>
   <section class="match-screen" id="match-screen">
     <div class="match-wrap"><div class="match-top"><h2 id="match-title">Friendly match</h2><button class="close-btn" id="exit-match" aria-label="Exit match">×</button></div>
-      <div class="scorebar"><div class="score-side"><span id="left-disc">🦊</span><span id="left-name">YOU</span></div><div class="score" id="score-you">0</div><span class="score-sep">:</span><div class="score" id="score-them">0</div><div class="score-side"><span id="right-disc">🤖</span><span id="right-name">BOT</span></div></div>
+      <div class="scorebar"><div class="score-side"><span id="left-disc">🦊</span><div class="team-copy"><span id="left-name">YOUR XI</span><small class="team-roster" id="left-roster">Pick your all-stars</small></div></div><div class="score" id="score-you">0</div><span class="score-sep">:</span><div class="score" id="score-them">0</div><div class="score-side"><span id="right-disc">⚽</span><div class="team-copy"><span id="right-name">RIVAL XI</span><small class="team-roster" id="right-roster">Ready to play</small></div></div></div>
       <div class="turn-indicator" id="turn-indicator">YOUR TURN · DRAG BACK TO AIM</div>
-      <div class="arena-frame"><canvas id="arena" width="760" height="440" aria-label="Soccer Stars game arena"></canvas></div>
-      <div class="match-hint"><span>👆 <b>Drag a disc back</b> to aim, then release to shoot.</span><span>POWER <i class="power-track"><i id="power-meter"></i></i></span></div>
+      <div class="arena-frame"><canvas id="arena" width="760" height="440" aria-label="Soccer arena with illustrated all-star footballers"></canvas></div>
+      <div class="match-hint"><span>👆 <b>Drag a player back</b> to aim and shoot.</span><button class="skill-button" id="signature-skill" type="button" disabled>✨ SIGNATURE SHOT</button><span>POWER <i class="power-track"><i id="power-meter"></i></i></span></div>
     </div>
   </section>
   <div class="result-toast" id="result-toast"><div class="result-box"><div class="trophy" id="result-icon">🏆</div><h2 id="result-title">What a match!</h2><p id="result-copy">The crowd is on its feet.</p><div class="result-rewards" id="result-rewards">+50 🪙 &nbsp; +120 XP</div><button class="btn-primary" id="result-continue">BACK TO HOME</button></div></div>
@@ -453,20 +464,76 @@
       const canvas=$("#arena"),ctx=canvas.getContext("2d");
       let match=null, animation=0, dragging=null, pointerStart=null, botTimer=null;
       const basePlayers=[
-        {x:112,y:220,team:0,emoji:"🦊",r:23},{x:205,y:112,team:0,emoji:"🦊",r:20},{x:205,y:328,team:0,emoji:"🦊",r:20},
-        {x:648,y:220,team:1,emoji:"🤖",r:23},{x:555,y:112,team:1,emoji:"🤖",r:20},{x:555,y:328,team:1,emoji:"🤖",r:20}
+        {x:112,y:220,team:0,r:23},{x:205,y:112,team:0,r:20},{x:205,y:328,team:0,r:20},
+        {x:648,y:220,team:1,r:23},{x:555,y:112,team:1,r:20},{x:555,y:328,team:1,r:20}
       ];
+      const star = (name,number,flag,power,curve,signature,avatar) => ({name,number,flag,power,curve,signature,...avatar});
+      const allStarLineups=[
+        [
+          [star("Lionel Messi","10","🇦🇷",1,1.15,"precision curl",{skin:"#c88f70",hair:"#38251d",hairStyle:"short",beard:true,kit:"#75b9ed",trim:"#fff"}),star("Kylian Mbappé","7","🇫🇷",1.08,.7,"burst strike",{skin:"#8f6046",hair:"#171514",hairStyle:"close",beard:false,kit:"#263b9d",trim:"#ed2939"}),star("Alexia Putellas","11","🇪🇸",.96,1,"playmaker bend",{skin:"#e1b28e",hair:"#50372b",hairStyle:"ponytail",beard:false,kit:"#cf283d",trim:"#f3c94f"})],
+          [star("Cristiano Ronaldo","7","🇵🇹",1.13,.55,"power shot",{skin:"#c99172",hair:"#211a17",hairStyle:"short",beard:false,kit:"#c92c3c",trim:"#177c54"}),star("Erling Haaland","9","🇳🇴",1.16,.35,"thunder finish",{skin:"#edc59d",hair:"#d1ae6d",hairStyle:"long",beard:false,kit:"#d63b43",trim:"#fff"}),star("Lamine Yamal","19","🇪🇸",.98,1.1,"quick curl",{skin:"#a87554",hair:"#211b19",hairStyle:"curly",beard:false,kit:"#cf283d",trim:"#f3c94f"})]
+        ],
+        [
+          [star("Mohamed Salah","11","🇪🇬",1.05,1,"left-foot curl",{skin:"#aa7053",hair:"#201a18",hairStyle:"curly",beard:true,kit:"#ce3040",trim:"#fff"}),star("Jude Bellingham","5","🏴",1.04,.7,"driven strike",{skin:"#895f49",hair:"#211c19",hairStyle:"close",beard:false,kit:"#eceef2",trim:"#d8434f"}),star("Vinícius Júnior","7","🇧🇷",1.02,1.15,"quick-footed curl",{skin:"#976a4e",hair:"#211a17",hairStyle:"curly",beard:false,kit:"#e8c841",trim:"#23824c"})],
+          [star("Lionel Messi","10","🇦🇷",1,1.15,"precision curl",{skin:"#c88f70",hair:"#38251d",hairStyle:"short",beard:true,kit:"#75b9ed",trim:"#fff"}),star("Alexia Putellas","11","🇪🇸",.96,1,"playmaker bend",{skin:"#e1b28e",hair:"#50372b",hairStyle:"ponytail",beard:false,kit:"#cf283d",trim:"#f3c94f"}),star("Cristiano Ronaldo","7","🇵🇹",1.13,.55,"power shot",{skin:"#c99172",hair:"#211a17",hairStyle:"short",beard:false,kit:"#c92c3c",trim:"#177c54"})]
+        ]
+      ];
+      const makePlayers = rosters => basePlayers.map((p,i)=>({...p,...rosters[p.team][i%3],emoji:p.team===0?state.disc:rosters[p.team][i%3].flag,vx:0,vy:0,id:i}));
       function startMatch(type,difficulty="Medium") {
         const isLocal=type==="local",ranked=type==="ranked";
         const online=type==="online";
-        let opponent=isLocal?"PLAYER 2":online?"SEARCHING…":ranked?"RIVAL":"BOT · "+difficulty.toUpperCase();
         $("#match-title").textContent=isLocal?"Local 1v1":ranked?"Ranked match":online?"Online casual":"Practice match";
-        $("#right-name").textContent=opponent; $("#right-disc").textContent=isLocal?"🐼":online?"🌍":ranked?"🏆":"🤖";
-        match={type,difficulty,score:[0,0],turn:0,shots:0,players:basePlayers.map((p,i)=>({...p,emoji:p.team===0?state.disc:(isLocal?"🐼":online?"🌍":ranked?"🏆":"🤖"), vx:0,vy:0,id:i})),ball:{x:380,y:220,vx:0,vy:0,r:12},finished:false,waiting:false};
+        const rosters=allStarLineups[state.matches%allStarLineups.length];
+        canvas.setAttribute("aria-label",`Illustrated all-star match: ${rosters[0].map(p=>p.name).join(", ")} versus ${rosters[1].map(p=>p.name).join(", ")}`);
+        $("#left-name").textContent=`${rosters[0][0].name.split(" ").at(-1).toUpperCase()} XI`;
+        $("#right-name").textContent=`${rosters[1][0].name.split(" ").at(-1).toUpperCase()} XI`;
+        $("#left-roster").textContent=rosters[0].map(p=>p.name.split(" ").at(-1)).join(" · ");
+        $("#right-roster").textContent=rosters[1].map(p=>p.name.split(" ").at(-1)).join(" · ");
+        $("#left-disc").textContent=state.disc; $("#right-disc").textContent=rosters[1][0].flag;
+        match={type,difficulty,score:[0,0],turn:0,shots:0,rosters,skillCharges:[1,1],skillArmed:false,players:makePlayers(rosters),ball:{x:380,y:220,vx:0,vy:0,spin:0,r:12},finished:false,waiting:false};
         $("#score-you").textContent="0";$("#score-them").textContent="0";
         $("#match-screen").classList.add("open"); closeModal("mode-modal");closeModal("bot-modal");
-        renderArena(); cancelAnimationFrame(animation); animate();
-        if(online) { match.waiting=true; $("#turn-indicator").textContent="FINDING AN OPPONENT…"; setTimeout(()=>{if(match&&match.waiting){match.waiting=false;$("#right-name").textContent="WORLD RIVAL";$("#turn-indicator").textContent="YOUR TURN · DRAG BACK TO AIM";toast("Opponent found! Let's play 🌍");}},1100); }
+        updateSkillButton();renderArena(); cancelAnimationFrame(animation); animate();
+        if(online) { match.waiting=true;updateSkillButton();$("#turn-indicator").textContent="FINDING AN OPPONENT…"; setTimeout(()=>{if(match&&match.waiting){match.waiting=false;updateSkillButton();$("#turn-indicator").textContent="YOUR TURN · DRAG BACK TO AIM";toast("Opponent found! Let's play 🌍");}},1100); }
+      }
+      function drawPlayerAvatar(p,time) {
+        const speed=Math.hypot(p.vx,p.vy),stride=Math.sin(time*.035+p.id*1.7)*Math.min(2.5,speed*1.6);
+        const facing=Math.atan2(match.ball.y-p.y,match.ball.x-p.x)+Math.PI/2;
+        const bob=Math.sin(time*.01+p.id)*.45;
+        const kit=p.team===0?state.color:p.kit;
+        ctx.save();
+        ctx.translate(p.x,p.y+bob);
+        ctx.rotate(facing);
+        ctx.scale(p.r/23,p.r/23);
+        ctx.beginPath();ctx.ellipse(1,10,10,4,0,0,Math.PI*2);ctx.fillStyle="#10251d88";ctx.fill();
+        ctx.lineCap="round";
+        ctx.strokeStyle="#202532";ctx.lineWidth=4;
+        ctx.beginPath();ctx.moveTo(-3,6);ctx.lineTo(-4+stride,13);ctx.moveTo(3,6);ctx.lineTo(4-stride,13);ctx.stroke();
+        ctx.strokeStyle="#111923";ctx.lineWidth=3.3;
+        ctx.beginPath();ctx.moveTo(-4+stride,13);ctx.lineTo(-2+stride,15);ctx.moveTo(4-stride,13);ctx.lineTo(6-stride,15);ctx.stroke();
+        ctx.strokeStyle=p.skin;ctx.lineWidth=3.3;
+        ctx.beginPath();ctx.moveTo(-5,-3);ctx.lineTo(-8,1+stride*.35);ctx.moveTo(5,-3);ctx.lineTo(8,1-stride*.35);ctx.stroke();
+        ctx.fillStyle=kit;ctx.strokeStyle="#17213a";ctx.lineWidth=1.2;
+        ctx.beginPath();ctx.moveTo(-5,-6);ctx.lineTo(5,-6);ctx.lineTo(7,4);ctx.lineTo(4,7);ctx.lineTo(-4,7);ctx.lineTo(-7,4);ctx.closePath();ctx.fill();ctx.stroke();
+        ctx.fillStyle=p.trim;ctx.fillRect(-5,-3,10,1.4);
+        ctx.fillStyle="#fff";ctx.font="700 6px 'DM Sans',sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(p.number,0,1.4);
+        ctx.fillStyle=p.shorts||"#202532";ctx.fillRect(-5,6,10,4);
+        ctx.fillStyle=p.skin;
+        ctx.beginPath();ctx.arc(0,-11,6.2,0,Math.PI*2);ctx.fill();
+        ctx.beginPath();ctx.arc(-5.9,-11,1.4,0,Math.PI*2);ctx.arc(5.9,-11,1.4,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle=p.hair;
+        if(p.hairStyle==="curly") {
+          for(let i=0;i<7;i++){const a=Math.PI+i*Math.PI/6;ctx.beginPath();ctx.arc(Math.cos(a)*5.5,-11+Math.sin(a)*5.5,2.1,0,Math.PI*2);ctx.fill();}
+        } else {
+          ctx.beginPath();ctx.arc(0,-12.1,6.1,Math.PI,Math.PI*2);ctx.lineTo(5.3,-10.7);ctx.quadraticCurveTo(0,-14,-5.3,-10.7);ctx.closePath();ctx.fill();
+          if(p.hairStyle==="long"){ctx.fillRect(-6,-12,2.2,9);ctx.fillRect(3.8,-12,2.2,9);}
+          if(p.hairStyle==="ponytail"){ctx.beginPath();ctx.arc(0,-18,2.6,0,Math.PI*2);ctx.fill();}
+        }
+        if(p.beard){ctx.fillStyle=p.hair;ctx.beginPath();ctx.ellipse(0,-7.2,3.8,1.8,0,0,Math.PI);ctx.fill();}
+        ctx.fillStyle="#17213a";
+        ctx.beginPath();ctx.arc(-2.2,-11,0.65,0,Math.PI*2);ctx.arc(2.2,-11,0.65,0,Math.PI*2);ctx.fill();
+        ctx.strokeStyle="#643f34";ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(-1,-7.4);ctx.lineTo(1,-7.4);ctx.stroke();
+        ctx.restore();
       }
       function drawArena() {
         if(!match)return;
@@ -486,12 +553,8 @@
           ctx.beginPath();ctx.moveTo(dragging.x,dragging.y);ctx.lineTo(pointerStart.x,pointerStart.y);ctx.strokeStyle="#d6ff8c";ctx.lineWidth=4;ctx.setLineDash([8,6]);ctx.stroke();ctx.setLineDash([]);
           ctx.beginPath();ctx.arc(pointerStart.x,pointerStart.y,8,0,Math.PI*2);ctx.fillStyle="#d6ff8c";ctx.fill();
         }
-        for(const p of match.players) {
-          ctx.beginPath();ctx.ellipse(p.x+2,p.y+5,p.r+2,p.r*.84,0,0,Math.PI*2);ctx.fillStyle="#10251d66";ctx.fill();
-          ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle=p.team===0?state.color:"#77a8f7";ctx.fill();
-          ctx.lineWidth=3;ctx.strokeStyle=p.team===0?"#ffd1da":"#d4e4ff";ctx.stroke();
-          ctx.font=`${p.r*1.35}px serif`;ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(p.emoji,p.x,p.y+1);
-        }
+        const frameTime=performance.now();
+        for(const p of match.players) drawPlayerAvatar(p,frameTime);
         const b=match.ball;
         ctx.beginPath();ctx.ellipse(b.x+2,b.y+5,b.r+1,b.r*.8,0,0,Math.PI*2);ctx.fillStyle="#10251d80";ctx.fill();
         ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,Math.PI*2);ctx.fillStyle="#f5f6ef";ctx.fill();ctx.strokeStyle="#1d2730";ctx.lineWidth=1.5;ctx.stroke();
@@ -501,7 +564,7 @@
       function animate() {
         if(!match||!$("#match-screen").classList.contains("open"))return;
         const b=match.ball;
-        b.x+=b.vx;b.y+=b.vy;b.vx*=.985;b.vy*=.985;
+        b.x+=b.vx;b.y+=b.vy;b.vy+=b.spin;b.spin*=.975;if(Math.abs(b.spin)<.003)b.spin=0;b.vx*=.985;b.vy*=.985;
         if(Math.abs(b.vx)<.07)b.vx=0;if(Math.abs(b.vy)<.07)b.vy=0;
         if(b.y<31+b.r){b.y=31+b.r;b.vy=Math.abs(b.vy)*.78;}if(b.y>canvas.height-31-b.r){b.y=canvas.height-31-b.r;b.vy=-Math.abs(b.vy)*.78;}
         if(b.x<18+b.r && !(b.y>canvas.height/2-48&&b.y<canvas.height/2+48)){b.x=18+b.r;b.vx=Math.abs(b.vx)*.78;}
@@ -521,25 +584,42 @@
         match.score[team]++;$("#score-you").textContent=match.score[0];$("#score-them").textContent=match.score[1];
         if(team===0){state.goals++;toast(`${state.celebration} GOAL! Nice shot!`);}else toast("They scored! Your turn to answer.");
         if(match.score[team]>=3) { finishMatch(match.score[0]>match.score[1]); return; }
-        match.players=basePlayers.map((p,i)=>({...p,emoji:p.team===0?state.disc:(match.type==="local"?"🐼":match.type==="online"?"🌍":match.type==="ranked"?"🏆":"🤖"),vx:0,vy:0,id:i}));
-        match.ball={x:380,y:220,vx:0,vy:0,r:12};match.turn=team===0?1:0;updateTurn();
+        match.players=makePlayers(match.rosters);
+        match.ball={x:380,y:220,vx:0,vy:0,spin:0,r:12};match.turn=team===0?1:0;updateTurn();
       }
       function updateTurn() {
         if(!match)return;
         const local=match.type==="local";
         $("#turn-indicator").textContent=match.turn===0?"YOUR TURN · DRAG BACK TO AIM":local?"PLAYER 2'S TURN · PASS THE DEVICE":"OPPONENT'S TURN";
+        updateSkillButton();
         if(match.turn===1&&!local&&!match.finished&&!match.waiting){clearTimeout(botTimer);botTimer=setTimeout(botShot,750);}
       }
+      function updateSkillButton() {
+        const button=$("#signature-skill");
+        if(!button)return;
+        const hasCharge=match&&match.skillCharges[match.turn]>0;
+        const canUse=match&&(match.turn===0||match.type==="local");
+        const available=match&&!match.finished&&!match.waiting&&canUse&&hasCharge;
+        button.disabled=!available||match.skillArmed;
+        button.classList.toggle("armed",Boolean(match&&match.skillArmed));
+        button.textContent=match&&match.skillArmed?"✨ SIGNATURE ARMED · SHOOT":!canUse?"OPPONENT'S TURN":hasCharge?"✨ SIGNATURE SHOT · 1 LEFT":"✨ SIGNATURE USED";
+      }
+      $("#signature-skill").addEventListener("click",()=>{
+        if(!match||match.finished||match.waiting||match.skillArmed||match.skillCharges[match.turn]<1)return;
+        match.skillArmed=true;updateSkillButton();toast("Next shot gets extra power and curl!");
+      });
       function botShot() {
         if(!match||match.turn!==1||match.finished)return;
         const skill={Easy:.3,Medium:.55,Hard:.75,Expert:.9}[match.difficulty]||.55;
         const target=match.players.filter(p=>p.team===1).sort((a,b)=>Math.hypot(a.x-match.ball.x,a.y-match.ball.y)-Math.hypot(b.x-match.ball.x,b.y-match.ball.y))[0];
-        if(Math.random()<skill) { const targetX=130,targetY=220+(Math.random()-.5)*95;const dx=targetX-match.ball.x,dy=targetY-match.ball.y,d=Math.hypot(dx,dy)||1;match.ball.vx=dx/d*(3+skill*4);match.ball.vy=dy/d*(3+skill*4);target.vx=-dx/d*2;target.vy=-dy/d*2; }
+        const signatureReady=match.skillCharges[1]>0&&Math.random()<skill*.55;
+        if(Math.random()<skill) { const targetX=130,targetY=220+(Math.random()-.5)*95;const dx=targetX-match.ball.x,dy=targetY-match.ball.y,d=Math.hypot(dx,dy)||1,power=(3+skill*4)*target.power*(signatureReady?1.3:1);match.ball.vx=dx/d*power;match.ball.vy=dy/d*power;match.ball.spin=target.curve*(signatureReady?.13:.04)*(dx<0?-1:1);target.vx=-dx/d*2;target.vy=-dy/d*2;if(signatureReady){match.skillCharges[1]--;toast(`${target.name} uses ${target.signature}!`);} }
         else {match.ball.vx=-2.5;match.ball.vy=(Math.random()-.5)*4;}
         match.turn=0;updateTurn();
       }
       function finishMatch(won) {
         if(!match||match.finished)return;match.finished=true;cancelAnimationFrame(animation);clearTimeout(botTimer);
+        updateSkillButton();
         state.matches++;state.xp+=won?120:65;
         if(won){state.wins++;state.coins+=100;state.trophies+=match.type==="ranked"?30:12;}
         else {state.losses++;state.coins+=35;}
@@ -563,9 +643,9 @@
       });
       function releaseShot(e) {
         if(!dragging||!match)return;
-        const pt=point(e),dx=dragging.x-pt.x,dy=dragging.y-pt.y,dist=Math.hypot(dx,dy),power=Math.min(13,dist*.095);
-        if(power>0.5){dragging.vx=dx/dist*power*.6;dragging.vy=dy/dist*power*.6;match.ball.vx+=dx/dist*power;match.ball.vy+=dy/dist*power;match.shots++;match.turn=match.turn===0?1:0;updateTurn();}
-        dragging=null;pointerStart=null;$("#power-meter").style.width="0%";drawArena();
+        const pt=point(e),dx=dragging.x-pt.x,dy=dragging.y-pt.y,dist=Math.hypot(dx,dy),signature=match.skillArmed,power=Math.min(13,dist*.095)*dragging.power*(signature?1.3:1);
+        if(power>0.5){dragging.vx=dx/dist*power*.6;dragging.vy=dy/dist*power*.6;match.ball.vx+=dx/dist*power;match.ball.vy+=dy/dist*power;match.ball.spin=dragging.curve*(signature?.14:.045)*(dx<0?-1:1);match.shots++;if(signature){match.skillCharges[match.turn]--;match.skillArmed=false;toast(`${dragging.name} unleashes a ${dragging.signature}!`);}match.turn=match.turn===0?1:0;updateTurn();}
+        dragging=null;pointerStart=null;$("#power-meter").style.width="0%";updateSkillButton();drawArena();
       }
       canvas.addEventListener("pointerup",releaseShot);canvas.addEventListener("pointercancel",releaseShot);
       $("#exit-match").addEventListener("click",()=>{
